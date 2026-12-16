@@ -202,8 +202,9 @@
       transition: opacity 0.15s ease;
     }
 
-    .submit-btn:active {
-      opacity: 0.85;
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -268,11 +269,15 @@
   <button type="button" class="submit-btn" id="send-btn">Отправить заявку Xeizet</button>
 
   <script>
+    const RENDER_URL = "https://xeizet-bot.onrender.com";
+
     const state = {
       service: "Telegram-бот",
       budget: "Не указан",
       deadline: "Не указаны"
     };
+
+    let currentUser = null;
 
     function applyTelegramUser() {
       const tg = window.Telegram && window.Telegram.WebApp;
@@ -286,6 +291,7 @@
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (!user) return false;
 
+      currentUser = user;
       const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim() || "Заказчик";
       document.getElementById("client-name").textContent = fullName;
 
@@ -329,20 +335,43 @@
         });
       });
 
-      document.getElementById("send-btn").addEventListener("click", () => {
+      const sendBtn = document.getElementById("send-btn");
+      sendBtn.addEventListener("click", async () => {
         const tz = document.getElementById("tz-input").value.trim() || "Без описания";
-        const payload = JSON.stringify({
-          service: state.service,
-          budget: state.budget,
-          deadline: state.deadline,
-          tz: tz
-        });
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Отправка...";
 
-        const tg = window.Telegram && window.Telegram.WebApp;
-        if (tg && tg.sendData) {
-          tg.sendData(payload);
-        } else {
-          alert("Открой бриф через кнопку внутри Telegram-бота.");
+        const fullName = currentUser
+          ? [currentUser.first_name, currentUser.last_name].filter(Boolean).join(" ").trim()
+          : "Заказчик";
+
+        try {
+          const res = await fetch(`${RENDER_URL}/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: currentUser ? currentUser.id : null,
+              full_name: fullName,
+              username: currentUser ? (currentUser.username || "") : "",
+              service: state.service,
+              budget: state.budget,
+              deadline: state.deadline,
+              tz: tz
+            })
+          });
+
+          if (!res.ok) throw new Error("Server error");
+
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (tg && tg.close) {
+            tg.close();
+          } else {
+            sendBtn.textContent = "Заявка отправлена!";
+          }
+        } catch (e) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Отправить заявку Xeizet";
+          alert("Не удалось отправить заявку. Проверь ссылку RENDER_URL.");
         }
       });
     });
