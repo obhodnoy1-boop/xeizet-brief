@@ -3,164 +3,349 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>XEIZET // Brief</title>
+  <title>XEIZET | Live Brief</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #090a0d;
-      --card: rgba(22, 24, 30, 0.85);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f5f8;
-      --muted: #8b93a7;
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-border: #262b36;
+      --text: #f3f4f6;
+      --muted: #8b949e;
       --accent: #ffffff;
+      --accent-text: #0f1115;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       background-color: var(--bg);
       background-image:
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
-        radial-gradient(circle at 80% 10%, rgba(190, 210, 240, 0.15), transparent 50%);
-      background-size: 32px 32px, 32px 32px, 100% 100%;
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
       color: var(--text);
       padding: 16px;
       min-height: 100vh;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand { font-weight: 800; font-size: 14px; letter-spacing: 1px; }
-    .badge { font-size: 11px; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); }
 
-    /* Динамическая карточка */
-    .live-card {
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
       background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
       border-radius: 18px;
       padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
-      transition: transform 0.2s ease;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .user-row { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .avatar { width: 46px; height: 46px; border-radius: 50%; background: #1e222b; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; border: 1px solid var(--border); }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .user-name { font-weight: 700; font-size: 16px; }
-    .user-handle { font-size: 12px; color: var(--muted); }
-    .params-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 14px; }
-    .param-label { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-    .param-val { font-size: 13px; font-weight: 700; word-break: break-word; }
 
-    /* Контролы */
-    .section-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 14px 0 8px; }
-    .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text);
-      padding: 11px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; transition: 0.15s;
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 14px;
     }
-    .chip.active { background: var(--accent); color: #090a0d; border-color: var(--accent); box-shadow: 0 0 18px rgba(255,255,255,0.25); }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #1f242e;
+      border: 1px solid #303642;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .user-info h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .user-info p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-item strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 13px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .option-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+    }
+
     textarea {
-      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px;
-      color: var(--text); padding: 12px; font-size: 14px; resize: none; height: 90px; outline: none;
+      width: 100%;
+      min-height: 96px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      color: var(--text);
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      margin-bottom: 18px;
     }
-    textarea:focus { border-color: rgba(255,255,255,0.4); }
+
+    textarea:focus {
+      border-color: #4b5563;
+    }
+
     .submit-btn {
-      width: 100%; margin-top: 18px; padding: 14px; border-radius: 14px; border: none;
-      background: var(--accent); color: #090a0d; font-weight: 800; font-size: 15px; cursor: pointer;
-      box-shadow: 0 0 25px rgba(255,255,255,0.2);
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .submit-btn:active {
+      opacity: 0.85;
     }
   </style>
 </head>
 <body>
+
   <div class="header">
     <div class="brand">&lt;/&gt; XEIZET DEVELOPER</div>
     <div class="badge">LIVE BRIEF</div>
   </div>
 
-  <!-- Динамическая карточка -->
-  <div class="live-card">
-    <div class="user-row">
-      <div class="avatar" id="avatarBox">X</div>
-      <div>
-        <div class="user-name" id="userName">Заказчик</div>
-        <div class="user-handle" id="userHandle">@username</div>
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="avatar" id="client-avatar">X</div>
+      <div class="user-info">
+        <h2 id="client-name">Заказчик</h2>
+        <p id="client-username">@username</p>
       </div>
     </div>
-    <div class="params-grid">
-      <div><div class="param-label">Услуга</div><div class="param-val" id="cardService">Не выбрано</div></div>
-      <div><div class="param-label">Бюджет</div><div class="param-val" id="cardBudget">Не указан</div></div>
-      <div><div class="param-label">Сроки</div><div class="param-val" id="cardDeadline">Не указаны</div></div>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span>Услуга</span>
+        <strong id="sum-service">Telegram-бот</strong>
+      </div>
+      <div class="summary-item">
+        <span>Бюджет</span>
+        <strong id="sum-budget">Не указан</strong>
+      </div>
+      <div class="summary-item">
+        <span>Сроки</span>
+        <strong id="sum-deadline">Не указаны</strong>
+      </div>
     </div>
   </div>
 
   <div class="section-title">1. Направление</div>
-  <div class="chips" data-target="cardService" data-key="service">
-    <div class="chip">Telegram-бот</div>
-    <div class="chip">Парсер / Софт</div>
-    <div class="chip">Web / Backend</div>
-    <div class="chip">Доработка</div>
+  <div class="options-grid" data-group="service">
+    <button type="button" class="option-btn active" data-value="Telegram-бот">Telegram-бот</button>
+    <button type="button" class="option-btn" data-value="Парсер / Софт">Парсер / Софт</button>
+    <button type="button" class="option-btn" data-value="Web / Backend">Web / Backend</button>
+    <button type="button" class="option-btn" data-value="Доработка">Доработка</button>
   </div>
 
   <div class="section-title">2. Бюджет</div>
-  <div class="chips" data-target="cardBudget" data-key="budget">
-    <div class="chip">до 5 000 ₽</div>
-    <div class="chip">5–15к ₽</div>
-    <div class="chip">15–50к ₽</div>
-    <div class="chip">Договорной</div>
+  <div class="options-grid" data-group="budget">
+    <button type="button" class="option-btn" data-value="до 5 000 ₽">до 5 000 ₽</button>
+    <button type="button" class="option-btn" data-value="5–15к ₽">5–15к ₽</button>
+    <button type="button" class="option-btn" data-value="15–50к ₽">15–50к ₽</button>
+    <button type="button" class="option-btn" data-value="Договорной">Договорной</button>
   </div>
 
   <div class="section-title">3. Сроки</div>
-  <div class="chips" data-target="cardDeadline" data-key="deadline">
-    <div class="chip">1–2 дня</div>
-    <div class="chip">До недели</div>
-    <div class="chip">2–4 недели</div>
-    <div class="chip">Не горит</div>
+  <div class="options-grid" data-group="deadline">
+    <button type="button" class="option-btn" data-value="1–2 дня">1–2 дня</button>
+    <button type="button" class="option-btn" data-value="До недели">До недели</button>
+    <button type="button" class="option-btn" data-value="2–4 недели">2–4 недели</button>
+    <button type="button" class="option-btn" data-value="Не горит">Не горит</button>
   </div>
 
   <div class="section-title">4. Суть задачи (ТЗ)</div>
-  <textarea id="tzInput" placeholder="Опиши функционал, интеграции или прикрепи ссылку на референс..."></textarea>
+  <textarea id="tz-input" placeholder="Опиши функционал, интеграции или прикрепи ссылку на референс..."></textarea>
 
-  <button class="submit-btn" onclick="sendData()">ОТПРАВИТЬ ЗАЯВКУ XEIZET</button>
+  <button type="button" class="submit-btn" id="send-btn">Отправить заявку Xeizet</button>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const state = {
+      service: "Telegram-бот",
+      budget: "Не указан",
+      deadline: "Не указаны"
+    };
 
-    const state = { service: "Не выбрано", budget: "Не указан", deadline: "Не указаны" };
+    function applyTelegramUser() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return false;
 
-    // Подтягиваем профиль пользователя из Telegram
-    const user = tg.initDataUnsafe?.user;
-    if (user) {
-      document.getElementById("userName").innerText = [user.first_name, user.last_name].filter(Boolean).join(" ");
-      document.getElementById("userHandle").innerText = user.username ? `@${user.username}` : `ID: ${user.id}`;
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#0f1115");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#0f1115");
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (!user) return false;
+
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim() || "Заказчик";
+      document.getElementById("client-name").textContent = fullName;
+
+      const usernameEl = document.getElementById("client-username");
+      usernameEl.textContent = user.username ? `@${user.username}` : `ID: ${user.id}`;
+
+      const avatarEl = document.getElementById("client-avatar");
       if (user.photo_url) {
-        document.getElementById("avatarBox").innerHTML = `<img src="${user.photo_url}" alt="av">`;
+        const img = document.createElement("img");
+        img.src = user.photo_url;
+        img.alt = fullName;
+        img.onerror = () => {
+          avatarEl.textContent = fullName.charAt(0).toUpperCase();
+        };
+        avatarEl.innerHTML = "";
+        avatarEl.appendChild(img);
       } else {
-        document.getElementById("avatarBox").innerText = (user.first_name || "U")[0].toUpperCase();
+        avatarEl.textContent = fullName.charAt(0).toUpperCase();
       }
+      return true;
     }
 
-    // Живое обновление карточки при клике
-    document.querySelectorAll(".chips").forEach(group => {
-      const targetId = group.dataset.target;
-      const key = group.dataset.key;
-      group.querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          group.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-          state[key] = chip.innerText;
-          document.getElementById(targetId).innerText = chip.innerText;
-          if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!applyTelegramUser()) {
+        setTimeout(applyTelegramUser, 150);
+        setTimeout(applyTelegramUser, 500);
+      }
+
+      document.querySelectorAll(".options-grid").forEach(grid => {
+        const group = grid.dataset.group;
+        grid.querySelectorAll(".option-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            grid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            state[group] = btn.dataset.value;
+
+            if (group === "service") document.getElementById("sum-service").textContent = state.service;
+            if (group === "budget") document.getElementById("sum-budget").textContent = state.budget;
+            if (group === "deadline") document.getElementById("sum-deadline").textContent = state.deadline;
+          });
         });
       });
-    });
 
-    function sendData() {
-      const payload = {
-        ...state,
-        tz: document.getElementById("tzInput").value.trim() || "Без описания"
-      };
-      tg.sendData(JSON.stringify(payload));
-    }
+      document.getElementById("send-btn").addEventListener("click", () => {
+        const tz = document.getElementById("tz-input").value.trim() || "Без описания";
+        const payload = JSON.stringify({
+          service: state.service,
+          budget: state.budget,
+          deadline: state.deadline,
+          tz: tz
+        });
+
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.sendData) {
+          tg.sendData(payload);
+        } else {
+          alert("Открой бриф через кнопку внутри Telegram-бота.");
+        }
+      });
+    });
   </script>
 </body>
 </html>
